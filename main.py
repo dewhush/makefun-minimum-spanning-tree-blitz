@@ -2,8 +2,12 @@ import os
 
 
 def main():
-    name = os.listdir('/input')[0]
-    with open('/input/' + name, 'rb') as f:
+    # Mounts stand in for themselves in the environment: in the container
+    # these are /input and /output; on the process driver they are host dirs.
+    in_dir = os.environ.get('MAKEFUN_INPUT_DIR', '/input')
+    out_dir = os.environ.get('MAKEFUN_OUTPUT_DIR', '/output')
+    name = os.listdir(in_dir)[0]
+    with open(in_dir + '/' + name, 'rb') as f:
         data = f.read()
 
     vals = list(map(int, data.split()))
@@ -45,9 +49,9 @@ def main():
                     break
         answer = total if used == need else -1
 
-    os.makedirs('/output', exist_ok=True)
+    os.makedirs(out_dir, exist_ok=True)
     stem = name[:-3] if name.endswith('.in') else name
-    with open('/output/' + stem + '.out', 'w') as f:
+    with open(out_dir + '/' + stem + '.out', 'w') as f:
         f.write(str(answer))
         f.write('\n')
 
